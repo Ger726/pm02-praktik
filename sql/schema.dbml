@@ -1,0 +1,68 @@
+// DBML Schema for ООО «Жасмин» — «Жасмин Сервис-Хаб» (ПМ.02)
+// Compatible with dbdiagram.io
+
+Table equipment {
+  id integer [pk, increment]
+  sku text [not null, unique]
+  name text [not null]
+  category text [not null]
+  warranty_months integer [not null, note: 'CHECK >= 0']
+  price_rub real [not null, note: 'CHECK >= 0']
+  in_stock integer [not null, default: 0, note: 'CHECK >= 0']
+}
+
+Table clients {
+  id integer [pk, increment]
+  full_name text [not null]
+  company text
+  phone text [not null]
+  email text
+  created_at text [not null]
+}
+
+Table tickets {
+  id integer [pk, increment]
+  ticket_number text [not null, unique]
+  client_id integer [not null, ref: > clients.id]
+  equipment_id integer [not null, ref: > equipment.id]
+  issue_type text [not null, note: 'repair|maintenance|installation|consultation']
+  priority text [not null, default: 'normal', note: 'low|normal|high|critical']
+  status text [not null, default: 'new', note: 'new|in_progress|waiting_parts|resolved|closed']
+  description text [not null]
+  assigned_engineer text
+  estimated_cost real [default: 0, note: 'CHECK >= 0']
+  created_at text [not null]
+  updated_at text [not null]
+}
+
+Table ticket_history {
+  id integer [pk, increment]
+  ticket_id integer [not null, ref: > tickets.id]
+  old_status text
+  new_status text [not null]
+  comment text
+  changed_by text [not null]
+  changed_at text [not null]
+}
+
+Table integrations {
+  id integer [pk, increment]
+  code text [not null, unique]
+  name text [not null]
+  endpoint_url text [not null]
+  secret_key text [not null]
+  is_active integer [not null, default: 1]
+  retry_limit integer [not null, default: 3]
+}
+
+Table webhook_logs {
+  id integer [pk, increment]
+  integration_id integer [not null, ref: > integrations.id]
+  ticket_id integer [ref: > tickets.id]
+  event_type text [not null]
+  payload_json text [not null]
+  signature text [not null]
+  http_status integer [not null]
+  delivery_status text [not null, note: 'delivered|failed|queued']
+  created_at text [not null]
+}
